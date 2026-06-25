@@ -1,0 +1,16 @@
+#!/bin/bash
+# Unbind the Thunderbolt driver around sleep so real S3 (deep) can resume.
+# On 2013 Haswell MacBooks the TB host controller (e.g. PCIe 07:00.0) drops to
+# D3cold during S3 and never returns; the bound driver then hangs on resume
+# ("timeout resetting host router"), wedging wakeup. Unloading it first lets
+# the system resume cleanly. Reload on resume is best-effort (often the
+# controller stays in D3cold until a reboot, which is fine if no TB devices).
+case "$1" in
+    pre)
+        modprobe -r thunderbolt 2>/dev/null
+        ;;
+    post)
+        modprobe thunderbolt 2>/dev/null || true
+        ;;
+esac
+exit 0
